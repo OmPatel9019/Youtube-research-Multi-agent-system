@@ -3,75 +3,6 @@
 A multi-agent AI system that researches a topic and writes a production-ready
 YouTube script, built with Groq, Tavily, BeautifulSoup, and LangChain.
 
-## Architecture
-
-```
-Topic Input
-    │
-    ▼
-┌─────────────┐     ReAct Agent + Tools
-│ Supervisor  │────▶│ Researcher Agent │──▶ Tavily Search
-│  (Router)   │     │                  │──▶ BeautifulSoup Scraper
-└─────────────┘     └──────────────────┘──▶ YouTube Transcript Tool
-    │                        │
-    │                        ▼
-    │                 Research Brief
-    │                        │
-    ▼                        ▼
-┌─────────────┐     LCEL Chain
-│ Supervisor  │────▶│ Script Writer   │
-│  (Router)   │     │ Agent           │
-└─────────────┘     └─────────────────┘
-    │                        │
-    ▼                        ▼
-  Done                 Final Script
-```
-
-- **Supervisor**: Routes state through the pipeline (research → write → done) using an LLM-based router chain.
-- **Researcher Agent**: LangChain ReAct agent with Tavily search, BeautifulSoup scraper, and YouTube transcript tools. Iteratively researches until it has a complete brief.
-- **Script Writer Agent**: Pure LCEL `Runnable` chain (prompt | llm | parser) — no tools needed, so no agent overhead.
-- **Pipeline**: The whole system exposed as one composable LCEL `Runnable`.
-
-## Project Structure
-
-```
-youtube-research-agent/
-│
-├── agents/
-│   ├── __init__.py
-│   ├── researcher_agent.py     # ReAct agent + Tavily/scraper/YouTube tools
-│   ├── script_writer_agent.py  # LCEL chain for script generation
-│   └── supervisor.py           # Orchestrator / router between agents
-│
-├── tools/
-│   ├── __init__.py
-│   ├── tavily_tool.py          # Tavily web search tool
-│   ├── scraper_tool.py         # BeautifulSoup scraper tool
-│   └── youtube_tool.py         # YouTube transcript fetcher tool
-│
-├── prompts/
-│   ├── __init__.py
-│   ├── researcher_prompt.py    # ReAct prompt template
-│   └── writer_prompt.py        # Script writer prompt template
-│
-├── chains/
-│   ├── __init__.py
-│   └── pipeline.py             # End-to-end LCEL Runnable pipeline
-│
-├── utils/
-│   ├── __init__.py
-│   ├── parser.py                # Text cleaning / JSON extraction helpers
-│   └── logger.py                 # Shared logger setup
-│
-├── outputs/                     # Generated scripts saved here (.md)
-├── logs/                        # Runtime logs saved here
-├── .env.example                 # Copy to .env and fill in your keys
-├── .gitignore
-├── main.py                      # CLI entry point
-├── requirements.txt
-└── README.md
-```
-
 ## Setup
 
 ```bash
@@ -90,7 +21,7 @@ Get your keys:
 ## Usage
 
 ```bash
-python main.py "The Dark History of the Byzantine Empire"
+python main.py "Enter your video topic"
 
 python main.py "Why your brain sabotages your savings" \
   --tone dramatic --length 1500 \
